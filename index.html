@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gato Cósmico - Personalizado</title>
+    <!-- Tailwind CSS para diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts para una tipografía premium -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f0b29 100%);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .neon-glow-rose {
+            box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+        }
+        .neon-glow-indigo {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+        .cell-active:hover {
+            background: rgba(255, 255, 255, 0.07);
+            transform: scale(1.02);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white flex flex-col items-center justify-center p-4 overflow-x-hidden">
+
+    <!-- Contenedor Principal de la App -->
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+        
+        <!-- Efecto de luces de fondo decorativas -->
+        <div class="absolute -top-10 -left-10 w-40 h-40 bg-pink-500 rounded-full blur-[100px] opacity-20"></div>
+        <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-indigo-500 rounded-full blur-[100px] opacity-20"></div>
+
+        <!-- CABECERA DE LA APP -->
+        <div class="text-center mb-6 relative z-10">
+            <h1 class="text-3xl font-extrabold tracking-wider bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">
+                GATO CÓSMICO
+            </h1>
+            <p class="text-xs text-slate-400 uppercase tracking-widest mt-1">Elige tu símbolo y domina el espacio</p>
+        </div>
+
+        <!-- ================= PANTALLA 1: AJUSTES Y SELECCIÓN ================= -->
+        <div id="setup-screen" class="space-y-6 relative z-10">
+            <!-- Selector de Modo de Juego -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-300 mb-2">MODO DE JUEGO</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="setGameMode('cpu')" id="btn-mode-cpu" class="py-3 px-4 rounded-xl font-bold border-2 border-indigo-500 bg-indigo-500/20 text-indigo-300 transition-all duration-300 flex flex-col items-center justify-center gap-1">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        <span class="text-xs tracking-wider">CONTRA LA IA</span>
+                    </button>
+                    <button onclick="setGameMode('pvp')" id="btn-mode-pvp" class="py-3 px-4 rounded-xl font-bold border-2 border-slate-700 bg-slate-800/40 text-slate-400 transition-all duration-300 flex flex-col items-center justify-center gap-1">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <span class="text-xs tracking-wider">2 JUGADORES</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selector de Dificultad (Visible solo si es contra la IA) -->
+            <div id="difficulty-section" class="transition-all duration-300">
+                <label class="block text-sm font-semibold text-slate-300 mb-2">DIFICULTAD DE LA IA</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="setDifficulty('easy')" id="btn-diff-easy" class="py-2 px-3 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800/40 text-slate-400 transition-all">
+                        FÁCIL
+                    </button>
+                    <button onclick="setDifficulty('hard')" id="btn-diff-hard" class="py-2 px-3 text-xs font-bold rounded-lg border-2 border-pink-500 bg-pink-500/20 text-pink-300 transition-all">
+                        IMPOSIBLE
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selección de Figura del Jugador 1 -->
+            <div>
+                <label id="p1-title" class="block text-sm font-semibold text-slate-300 mb-2">JUGADOR 1: SELECCIONA FIGURA</label>
+                <div class="grid grid-cols-4 gap-2" id="p1-symbols">
+                    <!-- Tache -->
+                    <button onclick="selectSymbol(1, 'tache')" class="p1-symbol-btn p-3 rounded-xl border-2 border-pink-500 bg-pink-500/10 text-pink-400 flex justify-center items-center transition-all" data-symbol="tache">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                    <!-- Círculo -->
+                    <button onclick="selectSymbol(1, 'circulo')" class="p1-symbol-btn p-3 rounded-xl border-2 border-slate-700 bg-slate-800/40 text-slate-400 hover:border-indigo-400 flex justify-center items-center transition-all" data-symbol="circulo">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="8"></circle></svg>
+                    </button>
+                    <!-- Corazón -->
+                    <button onclick="selectSymbol(1, 'corazon')" class="p1-symbol-btn p-3 rounded-xl border-2 border-slate-700 bg-slate-800/40 text-slate-400 hover:border-rose-400 flex justify-center items-center transition-all" data-symbol="corazon">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                    <!-- Estrella -->
+                    <button onclick="selectSymbol(1, 'estrella')" class="p1-symbol-btn p-3 rounded-xl border-2 border-slate-700 bg-slate-800/40 text-slate-400 hover:border-yellow-400 flex justify-center items-center transition-all" data-symbol="estrella">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selección de Figura del Jugador 2 (Sólo visible/activo en modo 2 Jugadores) -->
+            <div id="p2-setup-section" class="hidden transition-all duration-300">
+                <label class="block text-sm font-semibold text-slate-300 mb-2">JUGADOR 2: SELECCIONA FIGURA</label>
+                <div class="grid grid-cols-4 gap-2" id="p2-symbols">
+                    <!-- Tache -->
+                    <button onclick="selectSymbol(2, 'tache')" class="p2-symbol-btn p-3 rounded-xl border-2 border-slate-700 bg-slate-800/40 text-slate-400 flex justify-center items-center transition-all" data-symbol="tache">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                    <!-- Círculo -->
+                    <button onclick="selectSymbol(2, 'circulo')" class="p2-symbol-btn p-3 rounded-xl border-2 border-indigo-500 bg-indigo-500/10 text-indigo-400 flex justify-center items-center transition-all" data-symbol="circulo">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="8"></circle></svg>
+                    </button>
+                    <!-- Corazón -->
+                    <button onclick="selectSymbol(2, 'corazon')" class="p2-symbol-btn p-3 rounded-xl border-2 border-slate-700 bg-slate-800/40 text-slate-400 flex justify-center items-center transition-all" data-symbol="corazon">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </button>
+                    <!-- Estrella -->
+                    <button onclick="selectSymbol(2, 'estrella')" class="p2-symbol-btn p-3 rounded-xl border-2 border-slate-700 bg-slate-800/40 text-slate-400 flex justify-center items-center transition-all" data-symbol="estrella">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Botón de Inicio -->
+            <button onclick="startGame()" class="w-full py-4 bg-gradient-to-r from-pink-500 to-indigo-600 hover:from-pink-600 hover:to-indigo-700 text-white font-bold rounded-2xl shadow-lg transform active:scale-95 transition-all text-center tracking-wider text-sm mt-4">
+                ¡INICIAR PARTIDA!
+            </button>
+        </div>
+
+
+        <!-- ================= PANTALLA 2: JUEGO EN MARCHA ================= -->
+        <div id="game-screen" class="hidden space-y-6 relative z-10">
+            
+            <!-- MARCADOR DINÁMICO -->
+            <div class="grid grid-cols-3 gap-2 bg-slate-900/60 p-3 rounded-2xl border border-slate-800 text-center">
+                <div>
+                    <p class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">JUGADOR 1</p>
+                    <p id="score-p1" class="text-xl font-bold text-pink-400">0</p>
+                </div>
+                <div class="border-x border-slate-800/80">
+                    <p class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">EMPATES</p>
+                    <p id="score-draws" class="text-xl font-bold text-slate-300">0</p>
+                </div>
+                <div>
+                    <p id="score-label-p2" class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">IA (FÁCIL)</p>
+                    <p id="score-p2" class="text-xl font-bold text-indigo-400">0</p>
+                </div>
+            </div>
+
+            <!-- Banner de Turno / Estado -->
+            <div class="flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                <span id="turn-badge" class="w-2.5 h-2.5 rounded-full bg-pink-500 animate-ping"></span>
+                <p id="turn-text" class="text-sm font-semibold tracking-wide text-slate-200">Turno de Jugador 1</p>
+            </div>
+
+            <!-- TABLERO DE JUEGO (3x3) -->
+            <div class="grid grid-cols-3 gap-3 mx-auto w-72 h-72 aspect-square p-2 bg-slate-900/80 rounded-2xl border border-slate-800 relative shadow-inner">
+                <!-- Casillas del 0 al 8 -->
+                <button onclick="handleCellClick(0)" class="cell-active glass-panel rounded-xl flex items-center justify-center transition-all duration-300" id="cell-0"></button>
+                <button onclick="handleCellClick(1)" class="cell-active glass-panel rounded-xl flex items-center justify-center transition-all duration-300" id="cell-1"></button>
+                <button onclick="handleCellClick(2)" class="cell-active glass-panel rounded-xl flex items-center justify-center transition-all duration-300" id="cell-2"></button>
+                <button onclick="handleCellClick(3)" class="cell-active glass-panel rounded-xl flex items-center justify-center transition-all duration-300" id="cell-3"></button>
+                <button onclick="handleCellClick(4)" class="cell-active glass-panel rounded-xl flex items-center justify-center transition-all duration-300" id="cell-4"></button>
+                <button onclick="handleCellClick(5)" class="cell-active glass-panel rounded-xl flex items-center justify-center transition-all duration-300" id="cell-5"></button>
+                <button onclick="handleCellClick(6)" class="cell-active glass-panel rounded-xl flex items-center justify-center transition-all duration-300" id="cell-6"></button>
+                <button onclick="handleCellClick(7)" class="cell-active glass-panel rounded-xl flex items-center justify-center transition-all duration-300" id="cell-7"></button>
+                <button onclick="handleCellClick(8)" class="cell-active glass-panel rounded-xl flex items-center justify-center transition-all duration-300" id="cell-8"></button>
+            </div>
+
+            <!-- Controles de partida -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="restartRound()" class="py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold rounded-xl transition-all border border-slate-700">
+                    Siguiente Ronda
+                </button>
+                <button onclick="exitGame()" class="py-3 bg-red-950/40 hover:bg-red-900/50 text-red-300 text-sm font-semibold rounded-xl transition-all border border-red-900/30">
+                    Menú Principal
+                </button>
+            </div>
+        </div>
+
+        <!-- CANVAS DE CONFETI PARA VICTORIAS -->
+        <canvas id="confetti-canvas" class="pointer-events-none absolute inset-0 z-50 w-full h-full hidden"></canvas>
+    </div>
+
+    <!-- NOTIFICACIÓN MODAL EN LUGAR DE BROWSER ALERTS -->
+    <div id="modal-notif" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="w-full max-w-xs glass-panel border border-slate-700 rounded-3xl p-6 text-center shadow-2xl relative">
+            <h3 id="modal-title" class="text-xl font-bold text-white mb-2">¡Partida Terminada!</h3>
+            <p id="modal-desc" class="text-sm text-slate-300 mb-6">Descripción del resultado</p>
+            <button onclick="closeModalAndRestart()" class="w-full py-3 bg-gradient-to-r from-pink-500 to-indigo-600 hover:from-pink-600 hover:to-indigo-700 text-white font-bold rounded-xl shadow-lg transition-all">
+                Jugar de Nuevo
+            </button>
+        </div>
+    </div>
+
+    <!-- DEFINICIÓN DE LOS ICONOS VECTORIALES (SVGs) PARA REUTILIZAR EN EL JS -->
+    <div class="hidden">
+        <div id="svg-tache">
+            <svg class="w-12 h-12 text-rose-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </div>
+        <div id="svg-circulo">
+            <svg class="w-12 h-12 text-indigo-400 drop-shadow-[0_0_8px_rgba(129,140,248,0.6)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="8"></circle></svg>
+        </div>
+        <div id="svg-corazon">
+            <svg class="w-12 h-12 text-pink-500 drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div id="svg-estrella">
+            <svg class="w-12 h-12 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+    </div>
+
+    <!-- LOGICA DEL JUEGO -->
+    <script>
+        // --- VARIABLES DE ESTADO ---
+        let gameMode = 'cpu'; // 'cpu' o 'pvp'
+        let aiDifficulty = 'hard'; // 'easy' o 'hard'
+        
+        let p1Symbol = 'tache';
+        let p2Symbol = 'circulo';
+
+        let p1Score = 0;
+        let p2Score = 0;
+        let drawsScore = 0;
+
+        let board = Array(9).fill(null); // Tablero de 9 posiciones
+        let isPlayerTurn = true; // Turno activo (Jugador 1 es siempre True al inicio)
+        let gameActive = false;
+
+        const winningCombinations = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Horizontales
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Verticales
+            [0, 4, 8], [2, 4, 6]             // Diagonales
+        ];
+
+        // --- MANEJO DE PANTALLA DE CONFIGURACIÓN ---
+        function setGameMode(mode) {
+            gameMode = mode;
+            const btnCpu = document.getElementById('btn-mode-cpu');
+            const btnPvp = document.getElementById('btn-mode-pvp');
+            const diffSection = document.getElementById('difficulty-section');
+            const p2Section = document.getElementById('p2-setup-section');
+            const p1Title = document.getElementById('p1-title');
+
+            if (mode === 'cpu') {
+                btnCpu.className = "py-3 px-4 rounded-xl font-bold border-2 border-indigo-500 bg-indigo-500/20 text-indigo-300 transition-all duration-300 flex flex-col items-center justify-center gap-1";
+                btnPvp.className = "py-3 px-4 rounded-xl font-bold border-2 border-slate-700 bg-slate-800/40 text-slate-400 transition-all duration-300 flex flex-col items-center justify-center gap-1";
+                diffSection.classList.remove('hidden');
+                p2Section.classList.add('hidden');
+                p1Title.innerText = "TU FIGURA";
+            } else {
+                btnCpu.className = "py-3 px-4 rounded-xl font-bold border-2 border-slate-700 bg-slate-800/40 text-slate-400 transition-all duration-300 flex flex-col items-center justify-center gap-1";
+                btnPvp.className = "py-3 px-4 rounded-xl font-bold border-2 border-indigo-500 bg-indigo-500/20 text-indigo-300 transition-all duration-300 flex flex-col items-center justify-center gap-1";
+                diffSection.classList.add('hidden');
+                p2Section.classList.remove('hidden');
+                p1Title.innerText = "JUGADOR 1: SELECCIONA FIGURA";
+                
+                // Asegurar que Player 2 no tenga el mismo símbolo
+                if (p1Symbol === p2Symbol) {
+                    autoAssignSecondPlayerSymbol();
+                }
+            }
+        }
+
+        function setDifficulty(diff) {
+            aiDifficulty = diff;
+            const btnEasy = document.getElementById('btn-diff-easy');
+            const btnHard = document.getElementById('btn-diff-hard');
+
+            if (diff === 'easy') {
+                btnEasy.className = "py-2 px-3 text-xs font-bold rounded-lg border-2 border-pink-500 bg-pink-500/20 text-pink-300 transition-all";
+                btnHard.className = "py-2 px-3 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800/40 text-slate-400 transition-all";
+            } else {
+                btnEasy.className = "py-2 px-3 text-xs font-bold rounded-lg border border-slate-700 bg-slate-800/40 text-slate-400 transition-all";
+                btnHard.className = "py-2 px-3 text-xs font-bold rounded-lg border-2 border-pink-500 bg-pink-500/20 text-pink-300 transition-all";
+            }
+        }
+
+        function selectSymbol(player, symbol) {
+            if (player === 1) {
+                p1Symbol = symbol;
+                // Renderizar botones activos para P1
+                document.querySelectorAll('.p1-symbol-btn').forEach(btn => {
+                    const sym = btn.getAttribute('data-symbol');
+                    if (sym === p1Symbol) {
+                        btn.className = "p1-symbol-btn p-3 rounded-xl border-2 border-pink-500 bg-pink-500/10 text-pink-400 flex justify-center items-center transition-all";
+                    } else {
+                        btn.className = "p1-symbol-btn p-3 rounded-xl border-2 border-slate-700 bg-slate-800/40 text-slate-400 hover:border-slate-500 flex justify-center items-center transition-all";
+                    }
+                });
+
+                // Si estamos en modo PvP, evitar colisiones de símbolos automáticamente
+                if (gameMode === 'pvp' && p1Symbol === p2Symbol) {
+                    autoAssignSecondPlayerSymbol();
+                }
+            } else {
+                // En modo 2 Jugadores
+                if (symbol === p1Symbol) {
+                    // No permitir elegir el mismo que el Jugador 1
+                    return;
+                }
+                p2Symbol = symbol;
+                renderP2Symbols();
+            }
+        }
+
+        function autoAssignSecondPlayerSymbol() {
+            const symbols = ['tache', 'circulo', 'corazon', 'estrella'];
+            const available = symbols.filter(s => s !== p1Symbol);
+            p2Symbol = available[0]; // Elige el primero disponible
+            renderP2Symbols();
+        }
+
+        function renderP2Symbols() {
+            document.querySelectorAll('.p2-symbol-btn').forEach(btn => {
+                const sym = btn.getAttribute('data-symbol');
+                if (sym === p1Symbol) {
+                    // Deshabilitado por ser el del jugador 1
+                    btn.className = "p2-symbol-btn p-3 rounded-xl border-2 border-dashed border-slate-800 bg-slate-900/20 text-slate-700 flex justify-center items-center cursor-not-allowed opacity-50";
+                } else if (sym === p2Symbol) {
+                    btn.className = "p2-symbol-btn p-3 rounded-xl border-2 border-indigo-500 bg-indigo-500/10 text-indigo-400 flex justify-center items-center transition-all";
+                } else {
+                    btn.className = "p2-symbol-btn p-3 rounded-xl border-2 border-slate-700 bg-slate-800/40 text-slate-400 hover:border-slate-500 flex justify-center items-center transition-all";
+                }
+            });
+        }
+
+        // --- INICIO Y CONFIGURACIÓN DEL JUEGO ---
+        function startGame() {
+            // Si es CPU, asignamos un símbolo al azar de los disponibles
+            if (gameMode === 'cpu') {
+                const symbols = ['tache', 'circulo', 'corazon', 'estrella'];
+                const available = symbols.filter(s => s !== p1Symbol);
+                p2Symbol = available[Math.floor(Math.random() * available.length)];
+            }
+
+            // Actualizar interfaz del marcador
+            document.getElementById('score-label-p2').innerText = gameMode === 'cpu' 
+                ? `IA (${aiDifficulty === 'easy' ? 'FÁCIL' : 'IMP.'})` 
+                : 'JUGADOR 2';
+
+            // Reiniciar puntajes de sesión
+            p1Score = 0;
+            p2Score = 0;
+            drawsScore = 0;
+            updateScoreUI();
+
+            // Transicionar de pantallas
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            setupRound();
+        }
+
+        function setupRound() {
+            board = Array(9).fill(null);
+            isPlayerTurn = true;
+            gameActive = true;
+            
+            // Limpiar celdas en el DOM
+            for (let i = 0; i < 9; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                cell.innerHTML = '';
+                cell.className = "cell-active glass-panel rounded-xl flex items-center justify-center transition-all duration-300";
+            }
+
+            updateTurnUI();
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-p1').innerText = p1Score;
+            document.getElementById('score-p2').innerText = p2Score;
+            document.getElementById('score-draws').innerText = drawsScore;
+        }
+
+        function updateTurnUI() {
+            const turnText = document.getElementById('turn-text');
+            const turnBadge = document.getElementById('turn-badge');
+
+            if (isPlayerTurn) {
+                turnText.innerText = "Turno de Jugador 1";
+                turnText.className = "text-sm font-semibold tracking-wide text-pink-400";
+                turnBadge.className = "w-2.5 h-2.5 rounded-full bg-pink-500 animate-ping";
+            } else {
+                turnText.innerText = gameMode === 'cpu' ? "Pensando IA..." : "Turno de Jugador 2";
+                turnText.className = "text-sm font-semibold tracking-wide text-indigo-400";
+                turnBadge.className = "w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping";
+            }
+        }
+
+        // --- CONTROL DE CLICKS ---
+        function handleCellClick(index) {
+            if (!gameActive || board[index] !== null) return;
+            if (gameMode === 'cpu' && !isPlayerTurn) return; // Esperar a la IA
+
+            makeMove(index, isPlayerTurn ? 'p1' : 'p2');
+
+            if (checkEndStates()) return;
+
+            // Cambiar turno
+            isPlayerTurn = !isPlayerTurn;
+            updateTurnUI();
+
+            if (gameMode === 'cpu' && !isPlayerTurn) {
+                setTimeout(makeCPUMove, 600);
+            }
+        }
+
+        function makeMove(index, player) {
+            board[index] = player;
+            const cell = document.getElementById(`cell-${index}`);
+            cell.className = "glass-panel rounded-xl flex items-center justify-center bg-slate-900/40 cursor-default animate-pop";
+            
+            const symbolToUse = player === 'p1' ? p1Symbol : p2Symbol;
+            const template = document.getElementById(`svg-${symbolToUse}`);
+            cell.innerHTML = template.innerHTML;
+        }
+
+        // --- LÓGICA DE ESTADOS FINALES ---
+        function checkEndStates() {
+            // Verificar si hay ganador
+            for (let combination of winningCombinations) {
+                const [a, b, c] = combination;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    highlightWinningLine(combination);
+                    announceWinner(board[a]);
+                    return true;
+                }
+            }
+
+            // Verificar si hay empate
+            if (board.every(cell => cell !== null)) {
+                announceDraw();
+                return true;
+            }
+
+            return false;
+        }
+
+        function highlightWinningLine(combination) {
+            combination.forEach(index => {
+                const cell = document.getElementById(`cell-${index}`);
+                cell.className += " border-2 border-emerald-500 bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.3)]";
+            });
+        }
+
+        function announceWinner(player) {
+            gameActive = false;
+            let title = "";
+            let desc = "";
+
+            if (player === 'p1') {
+                p1Score++;
+                title = "¡Victoria de P1! 🎉";
+                desc = gameMode === 'cpu' ? "Has derrotado a la inteligencia artificial." : "El Jugador 1 se lleva esta ronda.";
+                triggerConfetti();
+            } else {
+                p2Score++;
+                title = gameMode === 'cpu' ? "¡La IA te superó! 🤖" : "¡Victoria de P2! 🎉";
+                desc = gameMode === 'cpu' ? "Inténtalo de nuevo, la próxima vencerás." : "El Jugador 2 domina esta ronda.";
+                if (gameMode !== 'cpu') triggerConfetti();
+            }
+
+            updateScoreUI();
+            showModal(title, desc);
+        }
+
+        function announceDraw() {
+            gameActive = false;
+            drawsScore++;
+            updateScoreUI();
+            showModal("¡Es un Empate! 🤝", "Han igualado fuerzas en esta ronda cósmica.");
+        }
+
+        // --- SISTEMA DE NOTIFICACIÓN MODAL ---
+        function showModal(title, description) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = description;
+            const modal = document.getElementById('modal-notif');
+            modal.classList.remove('hidden');
+        }
+
+        function closeModalAndRestart() {
+            document.getElementById('modal-notif').classList.add('hidden');
+            setupRound();
+        }
+
+        function restartRound() {
+            setupRound();
+        }
+
+        function exitGame() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+            gameActive = false;
+        }
+
+
+        // --- INTELIGENCIA ARTIFICIAL DE LA IA ---
+        function makeCPUMove() {
+            if (!gameActive) return;
+
+            let moveIndex;
+
+            if (aiDifficulty === 'easy') {
+                // Modo fácil: Movimiento puramente aleatorio
+                moveIndex = getRandomMove();
+            } else {
+                // Modo imposible: Minimax óptimo
+                moveIndex = getOptimalMove();
+            }
+
+            if (moveIndex !== null && moveIndex !== undefined) {
+                makeMove(moveIndex, 'p2');
+                if (checkEndStates()) return;
+                isPlayerTurn = true;
+                updateTurnUI();
+            }
+        }
+
+        function getRandomMove() {
+            const available = [];
+            board.forEach((val, idx) => { if (val === null) available.push(idx); });
+            if (available.length === 0) return null;
+            return available[Math.floor(Math.random() * available.length)];
+        }
+
+        function getOptimalMove() {
+            // Algoritmo Minimax optimizado para Tic-Tac-Toe de 3x3
+            let bestVal = -Infinity;
+            let bestMove = null;
+
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === null) {
+                    // Simular movimiento de la IA ('p2')
+                    board[i] = 'p2';
+                    let moveVal = minimax(board, 0, false);
+                    board[i] = null; // Revertir
+
+                    if (moveVal > bestVal) {
+                        bestVal = moveVal;
+                        bestMove = i;
+                    }
+                }
+            }
+            return bestMove;
+        }
+
+        function minimax(tempBoard, depth, isMax) {
+            let score = evaluateBoard(tempBoard);
+
+            // Si hay victoria o derrota terminal
+            if (score === 10) return score - depth;
+            if (score === -10) return score + depth;
+            
+            // Si no quedan espacios, es empate
+            if (!tempBoard.some(cell => cell === null)) return 0;
+
+            if (isMax) {
+                let best = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (tempBoard[i] === null) {
+                        tempBoard[i] = 'p2';
+                        best = Math.max(best, minimax(tempBoard, depth + 1, false));
+                        tempBoard[i] = null;
+                    }
+                }
+                return best;
+            } else {
+                let best = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (tempBoard[i] === null) {
+                        tempBoard[i] = 'p1';
+                        best = Math.min(best, minimax(tempBoard, depth + 1, true));
+                        tempBoard[i] = null;
+                    }
+                }
+                return best;
+            }
+        }
+
+        function evaluateBoard(b) {
+            for (let combination of winningCombinations) {
+                const [x, y, z] = combination;
+                if (b[x] && b[x] === b[y] && b[x] === b[z]) {
+                    if (b[x] === 'p2') return 10; // IA ganadora
+                    if (b[x] === 'p1') return -10; // IA perdedora
+                }
+            }
+            return 0;
+        }
+
+
+        // --- EFECTO DE CONFETI EN CANVAS (Totalmente autogestionado sin dependencias) ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiActive = false;
+        let particles = [];
+
+        function triggerConfetti() {
+            canvas.classList.remove('hidden');
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = canvas.parentElement.offsetHeight;
+            confettiActive = true;
+            particles = [];
+
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 4 + 4,
+                    d: Math.random() * canvas.height,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+
+            requestAnimationFrame(drawConfetti);
+            setTimeout(() => {
+                confettiActive = false;
+                canvas.classList.add('hidden');
+            }, 3000);
+        }
+
+        function drawConfetti() {
+            if (!confettiActive) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, index) => {
+                p.tiltAngle += p.tiltAngleIncremental;
+                p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                p.x += Math.sin(p.tiltAngle);
+                p.tilt = Math.sin(p.tiltAngle - index / 3) * 15;
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                ctx.stroke();
+
+                if (p.y > canvas.height) {
+                    particles[index] = {
+                        x: Math.random() * canvas.width,
+                        y: -20,
+                        r: p.r,
+                        d: p.d,
+                        color: p.color,
+                        tilt: p.tilt,
+                        tiltAngleIncremental: p.tiltAngleIncremental,
+                        tiltAngle: p.tiltAngle
+                    };
+                }
+            });
+
+            requestAnimationFrame(drawConfetti);
+        }
+    </script>
+</body>
+</html>
